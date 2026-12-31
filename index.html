@@ -1361,6 +1361,8 @@ function populateSubjectPanel(){
       toggleText.textContent = `${set[key].hi} — ${set[key].en}`;
       closeDropdown();
       renderLibrary();
+       const firstPlay = libraryGrid.querySelector('.play-btn');
+       if (firstPlay) requestAnimationFrame(() => firstPlay.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block:'nearest'}));
       document.querySelector('.dropdown').classList.remove('glow-attention');
     });
     subjectPanel.appendChild(opt);
