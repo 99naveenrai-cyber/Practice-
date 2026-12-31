@@ -20,6 +20,7 @@ main{position:relative;max-width:1850px;margin:auto;padding:clamp(12px,2.2vw,34p
 .question{font-size:calc(clamp(23px,2.35vw,46px)*var(--scale));line-height:1.25;margin:0 0 7px;font-weight:800;color:#fff2ae;overflow-wrap:anywhere}
 .hindi-q{font-size:calc(clamp(21px,2vw,40px)*var(--scale));line-height:1.43;margin:0 0 23px;color:#f3f7ff;font-weight:700;overflow-wrap:anywhere}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:clamp(9px,1.3vw,19px)}
+.option-cell{min-width:0}.option-inline-feedback{display:block;margin:7px 4px 0;padding:8px 12px;border-radius:10px;font-size:calc(clamp(15px,1.3vw,23px)*var(--scale));font-weight:700}.option-inline-feedback.good{color:#b9ffd8;background:#123d2d}.option-inline-feedback.bad{color:#ffd4da;background:#47202a}
 .option{position:relative;text-align:left;width:100%;display:flex;align-items:flex-start;gap:clamp(10px,1.1vw,19px);background:linear-gradient(145deg,#142236f2,#0c1522ee);border:2px solid #2e4662;border-radius:15px;padding:clamp(12px,1.5vw,25px);min-height:clamp(92px,11vh,150px);transition:border .16s,box-shadow .2s,background .2s;isolation:isolate;overflow:hidden;box-shadow:0 5px 20px #0004}
 .option .letter{flex:none;display:grid;place-items:center;width:clamp(34px,3vw,52px);height:clamp(34px,3vw,52px);border:1px solid #587c9e;background:#1d344d;border-radius:11px;font-size:clamp(17px,1.8vw,30px);color:#b7e6ff}
 .otext{flex:1;min-width:0}.oen{display:block;color:#a9e0ff;font-size:calc(clamp(18px,1.83vw,35px)*var(--scale));line-height:1.28;font-weight:700;overflow-wrap:anywhere}.ohi{display:block;color:#fff;font-size:calc(clamp(17px,1.65vw,32px)*var(--scale));line-height:1.4;margin-top:6px;font-weight:600;overflow-wrap:anywhere}.pickmark{font-size:19px;color:#cfdfef;flex:none}.option.selected{border-color:#f8d66e;background:#32301e;box-shadow:0 0 15px #e0bd4140}.option.selected .letter{color:#fff3bc;background:#5d4920;border-color:#e9c66b}
@@ -102,7 +103,11 @@ let at=0, finished=false, timerOn=false,paused=false, seconds=45, remaining=4500
 let medium=0, started=false, choosing=true, resumeAfterChoice=false;
 const tr=(en,hi)=>medium===1?hi:en;
 const one=msg=>msg.includes(' / ')?msg.split(' / ')[medium]:msg;
-const states=ALL.map(()=>({chosen:[],result:null,tries:0,mastered:false,revealed:false,expired:false,ink:[]}));
+const states=ALL.map(()=>({chosen:[],result:null,tries:0,mastered:false,revealed:false,feedbackMsg:null,ink:[]}));
+const correctMsgs=[['Correct!','सही है!'],['Good going!','बहुत बढ़िया!'],['Excellent!','शानदार!'],['Well done!','कमाल कर दिया!'],['Absolutely right!','बिलकुल सही जवाब!']];
+const wrongMsgs=[['Try again.','दोबारा प्रयास करो।'],['Think once more.','फिर से सोचो।'],['Check your steps.','अपने चरण जाँचो।'],['Look at the signs.','चिह्नों पर ध्यान दो।'],['You can get this.','तुम कर सकते हो।']];
+let lastCorrectMsg=-1,lastWrongMsg=-1;
+function nextFeedbackMessage(list,last){let i=Math.floor(Math.random()*list.length);if(list.length>1&&i===last)i=(i+1+Math.floor(Math.random()*(list.length-1)))%list.length;return i}
 const state=()=>states[at];const q=()=>ALL[at];const currentTopic=()=>TOPICS[q().ti];
 function notice(msg){$('toast').textContent=one(msg);$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function addText(el,text,cls,lang){const n=document.createElement('span');n.textContent=text;if(cls)n.className=cls;if(lang)n.lang=lang;el.appendChild(n);return n}
@@ -127,7 +132,7 @@ function renderOptions(){
   if(s.result==='reveal'&&cur.correct.includes(i))btn.classList.add('revealed');
   addText(btn,letters[i],'letter');const txt=document.createElement('span');txt.className='otext';addText(txt,o[medium],'oen',tr('en','hi'));btn.appendChild(txt);
   addText(btn,s.result==='reveal'&&cur.correct.includes(i)?'✓':s.result==='correct'&&chosen?'✓':chosen?'●':'○','pickmark');
-  btn.addEventListener('click',()=>pick(i));box.appendChild(btn);
+   btn.addEventListener('click',()=>pick(i));const cell=document.createElement('div');cell.className='option-cell';cell.appendChild(btn);if(chosen&&s.feedbackMsg&&s.result!=='reveal'){const fb=document.createElement('span');fb.className='option-inline-feedback '+(s.result==='correct'?'good':'bad');fb.setAttribute('role','status');fb.textContent=(s.result==='correct'?'🎉 ':'😔 ')+s.feedbackMsg[medium];cell.appendChild(fb)}box.appendChild(cell);
  });
  $('count').textContent=s.chosen.length+tr(' / 1 selected',' / 1 चयनित');$('check').disabled=s.chosen.length!==1||s.result==='correct'||s.result==='reveal';$('reveal').disabled=s.result==='correct'||s.result==='reveal';
 }
@@ -135,8 +140,8 @@ function showFeedback(){
  const f=$('feedback'),s=state(),cur=q();f.className='feedback';f.innerHTML='';
  if(!s.result){if(s.expired){f.classList.add('show');addText(f,tr('Time expired previously. Try again or continue.','पिछली बार समय समाप्त हुआ था। फिर प्रयास करें या आगे बढ़ें।'));}return}
  f.classList.add('show');let title='', en='', hi='';
- if(s.result==='correct'){f.classList.add('good');title=tr('Excellent! Correct step.','शानदार! सही चरण है।');en=cur.explanation[0];hi=cur.explanation[1];}
- else if(s.result==='wrong'){f.classList.add('bad');title=tr('Not quite. Recheck this step.','अभी सही नहीं है। इस चरण पर पुनः विचार करें।');const hints=[['Recheck the relationship, coefficient signs and required rule. Try again.','संबंध, गुणांकों के चिह्न और नियम की जाँच करें। फिर प्रयास करें।'],['Expand or simplify carefully. Check each coefficient and every sign.','सावधानी से प्रसार या सरलीकरण करें। हर गुणांक और चिह्न जाँचें।'],['Check both roots, signs and the original conditions. Try again.','दोनों मूल, चिह्न और मूल प्रश्न की शर्तें जाँचें। फिर प्रयास करें।']];[en,hi]=hints[cur.stage-1];}
+ if(s.result==='correct'){f.classList.add('good');title=tr('Correct step.','सही चरण है।');en=cur.explanation[0];hi=cur.explanation[1];}
+ else if(s.result==='wrong'){f.classList.add('bad');title=tr('Incorrect step.','गलत चरण है।');const hints=[['Recheck the relationship, coefficient signs and required rule. Try again.','संबंध, गुणांकों के चिह्न और नियम की जाँच करें। फिर प्रयास करें।'],['Expand or simplify carefully. Check each coefficient and every sign.','सावधानी से प्रसार या सरलीकरण करें। हर गुणांक और चिह्न जाँचें।'],['Check both roots, signs and the original conditions. Try again.','दोनों मूल, चिह्न और मूल प्रश्न की शर्तें जाँचें। फिर प्रयास करें।']];[en,hi]=hints[cur.stage-1];}
  else{f.classList.add('reveal');title=tr('Answer: ','सही उत्तर: ')+cur.correct.map(i=>letters[i]).join(' + ');en=cur.explanation[0];hi=cur.explanation[1];}
  const b=document.createElement('b');b.textContent=title;f.appendChild(b);if(cur.stage===3&&(s.result==='correct'||s.result==='reveal')){addText(f,tr('Worked solution','संपूर्ण समाधान'),'en');cur.solution.forEach((p,i)=>{addText(f,(i+1)+'. '+p[medium],'solution-row',tr('en','hi'))})}else{addText(f,tr(en,hi),'en',tr('en','hi'))}
 }
@@ -152,7 +157,7 @@ function selectMedium(language){medium=language;choosing=false;$('mediumChooser'
 function openMediumChooser(){if(choosing)return;resumeAfterChoice=Boolean(deadline&&timerActive());freezeClock();finishStroke();clearLaser();stopConfetti();setMode('touch');choosing=true;$('ideakdc-quiz-app').style.display='none';$('ideakdc-quiz-app').setAttribute('aria-hidden','true');$('mediumChooser').hidden=false;window.scrollTo(0,0);$(medium?'mediumHi':'mediumEn').focus()}
 $('mediumEn').onclick=()=>selectMedium(0);$('mediumHi').onclick=()=>selectMedium(1);$('changeMedium').onclick=openMediumChooser;
 function pick(i,viaKeyboard=false){if(finished||mode!=='touch')return;const s=state();if(s.result==='correct'||s.result==='reveal')return;s.result=null;s.expired=false;s.chosen=[i];focusIndex=i;check();const el=$('opt'+i);if(el)el.focus({preventScroll:true})}
-function check(){const s=state();if(finished||s.chosen.length!==1||s.result==='correct'||s.result==='reveal')return;s.tries++;s.expired=false;const ok=s.chosen.every(i=>q().correct.includes(i));s.result=ok?'correct':'wrong';if(ok){s.mastered=true;freezeClock();celebrate();}renderOptions();showFeedback();updateStatistics();ensureFeedbackVisible()}
+function check(){const s=state();if(finished||s.chosen.length!==1||s.result==='correct'||s.result==='reveal')return;s.tries++;s.expired=false;const ok=s.chosen.every(i=>q().correct.includes(i));s.result=ok?'correct':'wrong';if(ok){lastCorrectMsg=nextFeedbackMessage(correctMsgs,lastCorrectMsg);s.feedbackMsg=correctMsgs[lastCorrectMsg];s.mastered=true;freezeClock();celebrate();}else{lastWrongMsg=nextFeedbackMessage(wrongMsgs,lastWrongMsg);s.feedbackMsg=wrongMsgs[lastWrongMsg]}renderOptions();showFeedback();updateStatistics();ensureFeedbackVisible()}
 function ensureFeedbackVisible(){if(window.innerWidth<850||$('feedback').getBoundingClientRect().bottom>window.innerHeight-$('controls').offsetHeight) $('feedback').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function retry(){if(finished)return;const s=state();s.chosen=[];s.result=null;s.expired=false;renderOptions();showFeedback();resetClock();notice('Try again / फिर प्रयास करें')}
 function reveal(){if(finished)return;const s=state();s.result='reveal';s.revealed=true;s.expired=false;freezeClock();renderOptions();showFeedback();ensureFeedbackVisible()}
