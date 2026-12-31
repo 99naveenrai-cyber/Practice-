@@ -1347,7 +1347,7 @@ function renderBooks(){
   booksForSelection().forEach((book,i)=>{
     const btn=document.createElement('button');btn.type='button';btn.className='catalog-choice'+(selectedBookIndex===i?' selected':'');
     btn.textContent=book.name+(book.part?' · '+book.part:'');
-    const meta=document.createElement('small');meta.textContent=[book.stream,book.chapters.length+' chapters'].filter(Boolean).join(' · ');btn.appendChild(meta);
+    const meta=document.createElement('small');meta.textContent=[book.stream,book.chapters.length+' '+(book.chapters.length===1?'chapter':'chapters')].filter(Boolean).join(' · ');btn.appendChild(meta);
     btn.onclick=()=>{selectedBookIndex=i;selectedChapterIndex=null;bookGrid.querySelectorAll('.catalog-choice').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');renderChapters();bringIntoView(chapterSection)};
     bookGrid.appendChild(btn);
   });
