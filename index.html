@@ -430,6 +430,15 @@
     margin-top:18px;
   }
   @media (min-width:640px){ .library-grid{ grid-template-columns:1fr 1fr; } }
+  .catalog-section{margin-top:20px}
+  .catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:10px}
+  .catalog-choice{width:100%;text-align:left;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:15px 18px;box-shadow:0 4px 0 var(--ink);color:var(--ink);font-family:'Baloo 2';font-size:18px;font-weight:700;line-height:1.25;cursor:pointer;animation:cardIn .4s ease both;transition:transform .15s ease,background .15s ease}
+  .catalog-choice:hover{transform:translateY(-2px)}
+  .catalog-choice.selected{background:#fff0bc;border-color:#cc8b00;box-shadow:0 4px 0 #cc8b00}
+  .catalog-choice small{display:block;color:var(--muted);font:600 13px 'Fredoka';margin-top:4px}
+  .catalog-result{margin-top:14px;padding:17px;border:3px solid var(--ink);border-radius:18px;background:var(--card);animation:cardIn .4s ease both}
+  .catalog-result .play-btn{display:inline-block;margin-top:10px}
+  .catalog-result p{margin:0;color:var(--muted)}
 
   .game-card{
     background:var(--card);
@@ -867,11 +876,19 @@
     </div>
   </div>
 
-  <div id="libraryHeadingWrap" style="display:none;">
-    <div class="library-heading" id="libraryHeading"></div>
-  </div>
+  <section class="catalog-section" id="bookSection" hidden>
+    <div class="library-heading">किताब चुनो <span class="en-sub">CHOOSE BOOK</span></div>
+    <div class="catalog-grid" id="bookGrid"></div>
+  </section>
 
-  <div class="library-grid" id="libraryGrid"></div>
+  <section class="catalog-section" id="chapterSection" hidden>
+    <div class="library-heading">अध्याय चुनो <span class="en-sub">CHOOSE CHAPTER</span></div>
+    <div class="catalog-grid" id="chapterGrid"></div>
+  </section>
+
+  <section class="catalog-section" id="quizSection" hidden>
+    <div class="catalog-result" id="quizResult"></div>
+  </section>
 
   <div class="empty-state" id="emptyState" style="display:none;">
     <div class="icon">🧠</div>
@@ -931,6 +948,7 @@
   <div class="modal-box" id="roomModalBox"></div>
 </div>
 
+<script src="assets/js/ncert-catalog.js"></script>
 <script>
 /* ============================================================
    SNAKE CHARACTERS — segmented body, glossy gradient, cute face
@@ -1215,97 +1233,21 @@ function openRoomDetail(roomId){
 // Bright, contrasting colors cycled across dropdown options
 const OPTION_COLORS = ['#3BA7F0','#FF9F1C','#1FBF7A','#FF5B4C','#17B8A6','#F0B429'];
 
-// Subjects for Classes 5–10
-const SUBJECTS = {
-  math:   { hi: "गणित",            en: "Maths" },
-  science:{ hi: "विज्ञान",          en: "Science" },
-  english:{ hi: "अंग्रेज़ी",         en: "English" },
-  hindi:  { hi: "हिंदी",            en: "Hindi" },
-  sst:    { hi: "सामाजिक विज्ञान",   en: "Social Science" },
-  gk:     { hi: "सामान्य ज्ञान",     en: "GK" }
-};
-
-// Streams for Classes 11–12
-const STREAMS = {
-  science_stream: { hi: "साइंस स्ट्रीम",   en: "Science Stream" },
-  commerce_stream:{ hi: "कॉमर्स स्ट्रीम",  en: "Commerce Stream" },
-  arts_stream:    { hi: "आर्ट्स स्ट्रीम",   en: "Arts Stream" }
-};
-
 const CLASSES = [5,6,7,8,9,10,11,12];
-const SENIOR_CLASSES = [11,12];
-
-const DATA = {
-  5:  { math: [ pahadaEntry() ] },
-  6:  { math: [ pahadaEntry() ], sst: [ statesCapitalsEntry() ] },
-  7:  { math: [ pahadaEntry() ] },
-  8:  { math: [ pahadaEntry() ] },
-  9:  { math: [ pythagorasEntry() ] },
-  10: { math: [ quadraticEquationsEntry() ], science: [ reflectionOfLightEntry() ] },
-  11: {},
-  12: {}
+const SUBJECT_NAMES = {
+  Mathematics:{hi:'गणित',en:'Mathematics'},EVS:{hi:'पर्यावरण अध्ययन',en:'EVS'},Science:{hi:'विज्ञान',en:'Science'},
+  SST:{hi:'सामाजिक विज्ञान',en:'Social Science'},English:{hi:'अंग्रेज़ी',en:'English'},Hindi:{hi:'हिंदी',en:'Hindi'},
+  Physics:{hi:'भौतिकी',en:'Physics'},Chemistry:{hi:'रसायन विज्ञान',en:'Chemistry'},Accountancy:{hi:'लेखाशास्त्र',en:'Accountancy'},
+  'Business Studies':{hi:'व्यवसाय अध्ययन',en:'Business Studies'},Economics:{hi:'अर्थशास्त्र',en:'Economics'}
 };
-
-function quadraticEquationsEntry(){
-  return {
-    title_hi: "द्विघात समीकरण",
-    title_en: "Quadratic Equations",
-    type: "quiz",
-    desc_hi: "कक्षा 10 गणित · 40 प्रश्न, 120 मार्गदर्शित चरण · हिंदी/अंग्रेज़ी",
-    desc_en: "Class 10 Maths · 40 problems, 120 guided steps",
-    url: "10th/maths/quadratic-equations/"
-  };
-}
-
-function reflectionOfLightEntry(){
-  return {
-    title_hi: "प्रकाश का परावर्तन",
-    title_en: "Chapter 10 · Reflection of Light",
-    type: "quiz",
-    desc_hi: "वीडियो + 10 MCQ प्रैक्टिस — सही जवाब तक दोबारा कोशिश करो",
-    desc_en: "Class 10 Science · Chapter 10 · Topic: Reflection of Light",
-    url: "10th/science/chapter10/reflection-of-light/index.html"
-  };
-}
-
-function pahadaEntry(){
-  return {
-    title_hi: "पहाड़ा अभ्यास",
-    title_en: "Pahada Practice",
-    type: "quiz",
-    desc_hi: "टेबल 2 से 20 तक — टाइमर के साथ अभ्यास करो",
-    desc_en: "Multiplication tables 2–20 with a timer",
-    url: "pahada-quiz.html"
-  };
-}
-
-function statesCapitalsEntry(){
-  return {
-    title_hi: "भारत के राज्य और राजधानियाँ",
-    title_en: "Indian States and Capitals 2026",
-    type: "quiz",
-    desc_hi: "वीडियो + 3 level quiz - राज्यों और राजधानियों की practice",
-    desc_en: "Class 6 SST - 3 levels, 10 questions each",
-    url: "6th/sst/indian-states-capitals/"
-  };
-}
-
-function pythagorasEntry(){
-  return {
-    title_hi: "पाइथागोरस बेसिक्स",
-    title_en: "Basics of Pythagoras",
-    type: "quiz",
-    desc_hi: "Hindi/English medium quiz - base, perpendicular and hypotenuse practice",
-    desc_en: "Class 9 Maths - 10 MCQ with video, coins, feedback and certificate",
-    url: "9th/maths/pythagoras-basics/"
-  };
-}
 
 /* ============================================================
    STATE + ELEMENTS
    ============================================================ */
 let selectedClass = null;
 let selectedSubject = null;
+let selectedBookIndex = null;
+let selectedChapterIndex = null;
 let dropdownOpen = false;
 
 const classGrid = document.getElementById('classGrid');
@@ -1313,10 +1255,16 @@ const subjectLabel = document.getElementById('subjectLabel');
 const subjectToggle = document.getElementById('subjectToggle');
 const toggleText = document.getElementById('toggleText');
 const subjectPanel = document.getElementById('subjectPanel');
-const libraryGrid = document.getElementById('libraryGrid');
+const bookSection = document.getElementById('bookSection');
+const bookGrid = document.getElementById('bookGrid');
+const chapterSection = document.getElementById('chapterSection');
+const chapterGrid = document.getElementById('chapterGrid');
+const quizSection = document.getElementById('quizSection');
+const quizResult = document.getElementById('quizResult');
 const emptyState = document.getElementById('emptyState');
-const libraryHeadingWrap = document.getElementById('libraryHeadingWrap');
-const libraryHeading = document.getElementById('libraryHeading');
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+function bringIntoView(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:motion.matches?'instant':'smooth',block:'nearest'}))}
+function booksForSelection(){return (NCERT_CATALOG[String(selectedClass)]||{})[selectedSubject]||[]}
 
 /* ---------- Class buttons ---------- */
 CLASSES.forEach(c => {
@@ -1327,16 +1275,18 @@ CLASSES.forEach(c => {
     btn.classList.add('selected');
     selectedClass = c;
     selectedSubject = null;
+    selectedBookIndex = null;
+    selectedChapterIndex = null;
     closeDropdown();
     populateSubjectPanel();
-    renderLibrary();
+    renderBooks();
     document.querySelector('.dropdown').classList.add('glow-attention');
   });
   classGrid.appendChild(btn);
 });
 
 function currentSubjectSet(){
-  return SENIOR_CLASSES.includes(selectedClass) ? STREAMS : SUBJECTS;
+  return NCERT_CATALOG[String(selectedClass)]||{};
 }
 
 /* ---------- Custom dropdown ---------- */
@@ -1344,25 +1294,24 @@ function populateSubjectPanel(){
   subjectPanel.innerHTML = '';
   subjectToggle.disabled = false;
 
-  const isSenior = SENIOR_CLASSES.includes(selectedClass);
-  subjectLabel.innerHTML = isSenior
-    ? 'स्ट्रीम चुनो <span class="en-sub">CHOOSE STREAM</span>'
-    : 'विषय चुनो <span class="en-sub">CHOOSE SUBJECT</span>';
-  toggleText.textContent = isSenior ? 'स्ट्रीम चुनो / Select stream' : 'विषय चुनो / Select subject';
+  subjectLabel.innerHTML = 'विषय चुनो <span class="en-sub">CHOOSE SUBJECT</span>';
+  toggleText.textContent = 'विषय चुनो / Select subject';
 
   const set = currentSubjectSet();
   Object.keys(set).forEach((key, i) => {
     const opt = document.createElement('button');
     opt.className = 'dropdown-option';
     opt.style.background = OPTION_COLORS[i % OPTION_COLORS.length];
-    opt.innerHTML = `${set[key].hi} <span class="en-name">${set[key].en}</span>`;
+    const names=SUBJECT_NAMES[key]||{hi:key,en:key};
+    opt.textContent=`${names.hi} — ${names.en}`;
     opt.addEventListener('click', () => {
       selectedSubject = key;
-      toggleText.textContent = `${set[key].hi} — ${set[key].en}`;
+      selectedBookIndex=null;
+      selectedChapterIndex=null;
+      toggleText.textContent = `${names.hi} — ${names.en}`;
       closeDropdown();
-      renderLibrary();
-       const firstPlay = libraryGrid.querySelector('.play-btn');
-       if (firstPlay) requestAnimationFrame(() => firstPlay.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block:'nearest'}));
+      renderBooks();
+      bringIntoView(bookSection);
       document.querySelector('.dropdown').classList.remove('glow-attention');
     });
     subjectPanel.appendChild(opt);
@@ -1388,50 +1337,44 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('.dropdown')) closeDropdown();
 });
 
-/* ---------- Library rendering ---------- */
-function renderLibrary(){
-  libraryGrid.innerHTML = '';
-
-  if (!selectedClass || !selectedSubject){
-    libraryHeadingWrap.style.display = 'none';
-    emptyState.style.display = 'block';
-    return;
-  }
-
-  const list = (DATA[selectedClass] && DATA[selectedClass][selectedSubject]) || [];
-  const set = currentSubjectSet();
-  const subjLabel = set[selectedSubject];
-
-  libraryHeadingWrap.style.display = 'block';
-  libraryHeading.innerHTML =
-    `Class ${selectedClass} · ${subjLabel.hi} लाइब्रेरी` +
-    `<span class="en-sub">Class ${selectedClass} · ${subjLabel.en} Library</span>`;
-
-  if (list.length === 0){
-    emptyState.style.display = 'block';
-    emptyState.querySelector('div:nth-child(2)').textContent = 'जल्दी आ रहा है!';
-    emptyState.querySelector('.en').textContent = 'Coming soon for this class & subject';
-    return;
-  }
-
-  emptyState.style.display = 'none';
-
-  list.forEach((item, i) => {
-    const card = document.createElement('div');
-    card.className = 'game-card';
-    card.style.animationDelay = `${i * 0.08}s`;
-    card.innerHTML = `
-      <span class="badge ${item.type}">${item.type === 'quiz' ? 'क्विज़ · Quiz' : 'गेम · Game'}</span>
-      <h3 class="card-title">${item.title_hi}<span class="en">${item.title_en}</span></h3>
-      <p class="card-desc">${item.desc_hi} <br> <span style="color:var(--faint)">${item.desc_en}</span></p>
-      <a class="play-btn" href="${item.url}">खेलो · Play</a>
-    `;
-    libraryGrid.appendChild(card);
+/* ---------- Book → chapter → quiz ---------- */
+function renderBooks(){
+  bookGrid.replaceChildren();chapterGrid.replaceChildren();quizResult.replaceChildren();
+  chapterSection.hidden=true;quizSection.hidden=true;
+  bookSection.hidden=!selectedSubject;
+  emptyState.style.display=selectedSubject?'none':'block';
+  if(!selectedSubject)return;
+  booksForSelection().forEach((book,i)=>{
+    const btn=document.createElement('button');btn.type='button';btn.className='catalog-choice'+(selectedBookIndex===i?' selected':'');
+    btn.textContent=book.name+(book.part?' · '+book.part:'');
+    const meta=document.createElement('small');meta.textContent=[book.stream,book.chapters.length+' chapters'].filter(Boolean).join(' · ');btn.appendChild(meta);
+    btn.onclick=()=>{selectedBookIndex=i;selectedChapterIndex=null;bookGrid.querySelectorAll('.catalog-choice').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');renderChapters();bringIntoView(chapterSection)};
+    bookGrid.appendChild(btn);
   });
 }
+function renderChapters(){
+  chapterGrid.replaceChildren();quizResult.replaceChildren();quizSection.hidden=true;
+  const book=booksForSelection()[selectedBookIndex];chapterSection.hidden=!book;
+  if(!book)return;
+  book.chapters.forEach((chapter,i)=>{
+    const cell=document.createElement('div');cell.className='chapter-cell';
+    const btn=document.createElement('button');btn.type='button';btn.className='catalog-choice';
+    btn.textContent=(chapter.number?chapter.number+'. ':'')+chapter.title;
+    if(chapter.unit){const unit=document.createElement('small');unit.textContent=chapter.unit;btn.appendChild(unit)}
+    btn.onclick=()=>{selectedChapterIndex=i;chapterGrid.querySelectorAll('.catalog-choice').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');cell.appendChild(quizSection);renderQuiz(chapter);bringIntoView(quizSection)};
+    cell.appendChild(btn);chapterGrid.appendChild(cell);
+  });
+}
+function renderQuiz(chapter){
+  quizResult.replaceChildren();quizSection.hidden=false;
+  if(chapter.quiz){
+    const link=document.createElement('a');link.className='play-btn';link.href=chapter.quiz;link.textContent='खेलो · Play';quizResult.appendChild(link);
+  }else{
+    const note=document.createElement('p');note.textContent='इस अध्याय का क्विज़ जल्द आएगा · Quiz coming soon for this chapter';quizResult.appendChild(note);
+  }
+}
 
-// initial state
-renderLibrary();
+renderBooks();
 </script>
 </body>
 </html>
