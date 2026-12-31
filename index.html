@@ -481,7 +481,6 @@
     margin:0;
   }
   .play-btn{
-    margin-top:auto;
     align-self:flex-start;
     padding:11px 24px;
     border:3px solid var(--ink);
@@ -496,7 +495,10 @@
     text-decoration:none;
     box-shadow:0 4px 0 #14804f;
     transition:transform .1s ease;
+    animation:playPop .4s cubic-bezier(.2,1.35,.4,1) both;
   }
+  @keyframes playPop{ from{ opacity:0; transform:translateY(10px) scale(.88); } to{ opacity:1; transform:translateY(0) scale(1); } }
+  @media(prefers-reduced-motion:reduce){ .play-btn{animation:none;} }
   .play-btn:hover{ transform:translateY(-2px); }
   .play-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #14804f; }
 
@@ -865,6 +867,18 @@
     </div>
   </div>
 
+  <div id="libraryHeadingWrap" style="display:none;">
+    <div class="library-heading" id="libraryHeading"></div>
+  </div>
+
+  <div class="library-grid" id="libraryGrid"></div>
+
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="icon">🧠</div>
+    <div>अभी शुरुआत करो — ऊपर क्लास और विषय चुनो</div>
+    <span class="en">Get started — pick a class and subject above</span>
+  </div>
+
   <div class="battle-card">
     <button class="battle-toggle" id="battleToggle">
       <span class="battle-text">आजा बैटल करते हैं</span>
@@ -890,18 +904,6 @@
   <div class="rooms-section" id="myRoomsSection" style="display:none;">
     <div class="library-heading">मेरे बैटल <span class="en-sub">MY BATTLES</span></div>
     <div class="rooms-list" id="myRoomsList"></div>
-  </div>
-
-  <div id="libraryHeadingWrap" style="display:none;">
-    <div class="library-heading" id="libraryHeading"></div>
-  </div>
-
-  <div class="library-grid" id="libraryGrid"></div>
-
-  <div class="empty-state" id="emptyState" style="display:none;">
-    <div class="icon">🧠</div>
-    <div>अभी शुरुआत करो — ऊपर क्लास और विषय चुनो</div>
-    <span class="en">Get started — pick a class and subject above</span>
   </div>
 
   <footer>
