@@ -431,6 +431,12 @@
   }
   @media (min-width:640px){ .library-grid{ grid-template-columns:1fr 1fr; } }
   .catalog-section{margin-top:20px}
+  .book-section:not([hidden]){margin-top:22px;animation:bookReveal .45s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes bookReveal{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .book-section.awaiting-book .catalog-choice{border-color:#159c68;box-shadow:0 4px 0 #0e7d4f,0 0 0 4px rgba(31,191,122,.22),0 0 23px rgba(31,191,122,.52);animation:cardIn .4s ease both,bookGlow 1.5s ease-in-out .4s infinite}
+  .book-section.awaiting-book .catalog-choice:hover,.book-section.awaiting-book .catalog-choice:focus-visible{transform:translateY(-3px);box-shadow:0 6px 0 #0e7d4f,0 0 0 5px rgba(31,191,122,.38),0 0 30px rgba(31,191,122,.7)}
+  @keyframes bookGlow{50%{box-shadow:0 4px 0 #0e7d4f,0 0 0 6px rgba(31,191,122,.32),0 0 32px rgba(31,191,122,.7)}}
+  @media(prefers-reduced-motion:reduce){.book-section:not([hidden]),.book-section.awaiting-book .catalog-choice{animation:none}}
   .catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:10px}
   .catalog-choice{width:100%;text-align:left;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:15px 18px;box-shadow:0 4px 0 var(--ink);color:var(--ink);font-family:'Baloo 2';font-size:18px;font-weight:700;line-height:1.25;cursor:pointer;animation:cardIn .4s ease both;transition:transform .15s ease,background .15s ease}
   .catalog-choice:hover{transform:translateY(-2px)}
@@ -890,12 +896,11 @@
       </button>
       <div class="dropdown-panel" id="subjectPanel"></div>
     </div>
+    <section class="catalog-section book-section" id="bookSection" hidden>
+      <div class="library-heading">किताब चुनो <span class="en-sub">CHOOSE BOOK</span></div>
+      <div class="catalog-grid" id="bookGrid"></div>
+    </section>
   </div>
-
-  <section class="catalog-section" id="bookSection" hidden>
-    <div class="library-heading">किताब चुनो <span class="en-sub">CHOOSE BOOK</span></div>
-    <div class="catalog-grid" id="bookGrid"></div>
-  </section>
 
   <section class="catalog-section" id="chapterSection" hidden>
     <div class="library-heading">अध्याय चुनो <span class="en-sub">CHOOSE CHAPTER</span></div>
@@ -1358,13 +1363,14 @@ function renderBooks(){
   bookGrid.replaceChildren();chapterGrid.replaceChildren();quizResult.replaceChildren();
   chapterSection.hidden=true;quizSection.hidden=true;
   bookSection.hidden=!selectedSubject;
+  bookSection.classList.toggle('awaiting-book',Boolean(selectedSubject));
   emptyState.style.display=selectedSubject?'none':'block';
   if(!selectedSubject)return;
   booksForSelection().forEach((book,i)=>{
     const btn=document.createElement('button');btn.type='button';btn.className='catalog-choice'+(selectedBookIndex===i?' selected':'');
     btn.textContent=book.name+(book.part?' · '+book.part:'');
     const meta=document.createElement('small');meta.textContent=[book.stream,book.chapters.length+' '+(book.chapters.length===1?'chapter':'chapters')].filter(Boolean).join(' · ');btn.appendChild(meta);
-    btn.onclick=()=>{selectedBookIndex=i;selectedChapterIndex=null;bookGrid.querySelectorAll('.catalog-choice').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');renderChapters();bringIntoView(chapterSection)};
+    btn.onclick=()=>{selectedBookIndex=i;selectedChapterIndex=null;bookSection.classList.remove('awaiting-book');bookGrid.querySelectorAll('.catalog-choice').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');renderChapters();bringIntoView(chapterSection)};
     bookGrid.appendChild(btn);
   });
 }
