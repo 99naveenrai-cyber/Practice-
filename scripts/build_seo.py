@@ -91,7 +91,7 @@ def page(path,title,description,body,parts,source=None):
     content=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title>
 <!-- SEO:BEGIN -->\n{tags(title,description,path,True,[crumb(parts)])}\n<!-- SEO:END -->
 <style>body{{margin:0;background:#fff9ee;color:#242320;font:17px/1.6 Arial,sans-serif}}main{{max-width:960px;margin:auto;padding:24px}}header{{background:#3ba7f0;padding:17px 24px;color:white;font-weight:800}}a{{color:#075d91}}nav{{font-size:14px;margin:20px 0}}h1{{line-height:1.2}}li{{margin:9px 0}}section{{background:#fff;padding:16px 23px;border:2px solid #242320;border-radius:16px;margin:20px 0}}.quiz{{display:inline-block;background:#1fbf7a;color:#fff;padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:700}}</style>
-<script defer src="/assets/js/share.js?v=20270101-3"></script></head><body><header>IDEAKDC · PracticeKarlo</header><main><nav aria-label="Breadcrumb">{nav}</nav>{body}</main></body></html>'''
+<script defer src="/assets/js/share.js?v=20270101-4"></script></head><body><header>IDEAKDC · PracticeKarlo</header><main><nav aria-label="Breadcrumb">{nav}</nav>{body}</main></body></html>'''
     file.write_text(content,encoding='utf-8')
     return (path,lastmod(source or ROOT/'assets/js/ncert-catalog.js'))
 

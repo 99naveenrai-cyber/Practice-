@@ -36,10 +36,12 @@
     .pk-share-status{min-height:16px;margin-top:7px;color:#17623f;font-size:12px;font-weight:700}
     .pk-share-nudge{position:fixed;left:50%;top:50%;right:auto;bottom:auto;width:min(340px,calc(100vw - 32px));padding:22px 44px 22px 23px;border:3px solid #168d56;border-radius:14px;background:#baf4cc;color:#142019;box-shadow:0 0 0 6px rgba(31,191,122,.2),0 0 38px rgba(31,191,122,.7),0 20px 55px rgba(8,45,25,.25);font-size:17px;font-weight:800;text-align:center;animation:pk-nudge-pop .35s cubic-bezier(.2,.9,.3,1.15) both}.pk-share-nudge .pk-share-nudge-action{display:block;margin:11px auto 0;padding:8px 18px;border:2px solid #137c4c;border-radius:9px;background:#fff;color:#143e2a;font:700 14px Arial,sans-serif;cursor:pointer}.pk-share-nudge .pk-share-nudge-close{position:absolute;right:8px;top:7px;border:0;background:none;font-size:22px;color:#173c26;cursor:pointer}
     @keyframes pk-nudge-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-    .pk-share-nudge.is-hiding{animation:pk-nudge-fade .35s ease-in both}
-    @keyframes pk-nudge-fade{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-47%) scale(.96)}}
+    .pk-share-nudge.is-hiding{pointer-events:none;animation:pk-nudge-to-heart .68s cubic-bezier(.3,.15,.45,1) both}
+    @keyframes pk-nudge-to-heart{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}65%{opacity:.82}100%{opacity:0;transform:translate(calc(-50% + var(--pk-target-x)),calc(-50% + var(--pk-target-y))) scale(.08)}}
+    .pk-share-heart.return-attention{animation:pk-heart-attention .8s ease-out}
+    @keyframes pk-heart-attention{0%,100%{transform:scale(1);filter:drop-shadow(0 8px 15px rgba(91,13,47,.35))}45%{transform:scale(1.16);filter:drop-shadow(0 0 21px rgba(31,191,122,.9))}}
     @keyframes pk-share-pop{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
-    @media(prefers-reduced-motion:reduce){.pk-share-heart,.pk-share-panel,.pk-share-nudge{animation:none;transition:none}}
+    @media(prefers-reduced-motion:reduce){.pk-share-heart,.pk-share-panel,.pk-share-nudge,.pk-share-nudge.is-hiding{animation:none;transition:none}}
   `;
   document.head.appendChild(style);
 
@@ -56,7 +58,7 @@
   const copy=document.createElement('button');copy.type='button';copy.className='pk-share-action';copy.textContent='Copy link';copy.onclick=copyLink;actions.appendChild(copy);
   root.querySelector('.pk-share-copy').onclick=copyLink;
   const close=()=>{panel.hidden=true;heart.setAttribute('aria-expanded','false')};
-  const hideNudge=()=>{if(nudge.hidden||nudge.classList.contains('is-hiding'))return;nudge.classList.add('is-hiding');setTimeout(()=>{nudge.hidden=true;nudge.classList.remove('is-hiding')},motionReduced.matches?0:350)};
+  const hideNudge=()=>{if(nudge.hidden||nudge.classList.contains('is-hiding'))return;const promptRect=nudge.getBoundingClientRect(),heartRect=heart.getBoundingClientRect();nudge.style.setProperty('--pk-target-x',heartRect.left+heartRect.width/2-promptRect.left-promptRect.width/2+'px');nudge.style.setProperty('--pk-target-y',heartRect.top+heartRect.height/2-promptRect.top-promptRect.height/2+'px');nudge.classList.add('is-hiding');setTimeout(()=>{nudge.hidden=true;nudge.classList.remove('is-hiding');if(!motionReduced.matches){heart.classList.add('return-attention');setTimeout(()=>heart.classList.remove('return-attention'),800)}},motionReduced.matches?0:680)};
   const motionReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   heart.onclick=async()=>{hideNudge();if(navigator.share){try{await navigator.share({title:document.title,url:shortUrl});return}catch(error){if(error?.name==='AbortError')return}}panel.hidden=false;heart.setAttribute('aria-expanded','true')};
   root.querySelector('.pk-share-close').onclick=close;
