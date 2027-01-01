@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://practicekarlo.ideakdc.in/sitemap.xml
