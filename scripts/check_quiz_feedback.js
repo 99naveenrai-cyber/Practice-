@@ -19,7 +19,11 @@ function visit(dir){
     if(['_site','learn','work','.git','node_modules'].includes(entry.name))continue;
     const target=path.join(dir,entry.name);
     if(entry.isDirectory())visit(target);
-    else if(entry.name.endsWith('.html')&&/"@type"\s*:\s*"Quiz"/.test(fs.readFileSync(target,'utf8')))quizPages.add(path.relative(root,target).replaceAll('\\','/'));
+    else if(entry.name.endsWith('.html')){
+      const rel=path.relative(root,target).replaceAll('\\','/');
+      const html=fs.readFileSync(target,'utf8');
+      if(/quiz/i.test(entry.name)||/"@type"\s*:\s*"Quiz"/.test(html))quizPages.add(rel);
+    }
   }
 }
 visit(root);
@@ -35,3 +39,4 @@ const app=fs.readFileSync(path.join(root,'assets/js/chemistry-11-app.js'),'utf8'
 if(!app.includes('PracticeKarloFeedback.show'))errors.push('Chemistry app: use the shared feedback module');
 if(errors.length){console.error(errors.join('\n'));process.exit(1)}
 console.log(`Checked shared feedback integration on ${quizPages.size} quizzes`);
+
