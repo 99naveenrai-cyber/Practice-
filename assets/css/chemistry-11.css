@@ -55,3 +55,10 @@ body.quiz-playing .pk-share-root{bottom:54px;right:4px;transform:scale(.58);tran
 .playing .option{align-items:center}
 .playing .stem{scrollbar-width:none}
 .playing .stem::-webkit-scrollbar{display:none}
+.playing .option-text{display:block;flex:1;min-width:0;min-height:0;overflow-wrap:anywhere}
+.playing .option .hindi{font-size:.94em;line-height:1.12;margin-top:3px}
+.playing .letter{width:clamp(29px,2.8vw,42px);height:clamp(29px,2.8vw,42px);font-size:clamp(15px,1.4vw,22px)}
+.playing .option.needs-scroll .option-text{max-height:100%;overflow:auto}
+@media(max-width:760px){.playing .letter{width:22px;height:22px;font-size:12px}}
+@media(max-width:760px){.playing .feedback{max-height:10dvh}}
+@media(max-width:760px){.playing .question-card:has(.feedback:not(:empty)) .option{padding-top:3px;padding-bottom:3px}}
