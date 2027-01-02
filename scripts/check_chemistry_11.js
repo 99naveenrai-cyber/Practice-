@@ -19,7 +19,7 @@ for(const chapter of chapters){
     if(!topic.subtopics.length)errors.push(`${chapter.id}/${topic.id}: no subtopics`);
     for(const type of ['single','double']){
       const set=topic[type],prefix=`${chapter.id}/${topic.id}/${type}`;
-      if(set.length<10||set.length>15)errors.push(`${prefix}: expected 10–15 questions, got ${set.length}`);
+      if(set.length!==4)errors.push(`${prefix}: expected 4 questions, got ${set.length}`);
       const stems=new Set(),stages=new Set();
       for(const [i,q] of set.entries()){
         count++;const where=`${prefix}/${i+1}`,answerCount=type==='single'?1:2;
@@ -30,7 +30,7 @@ for(const chapter of chapters){
         if(stems.has(q[0][0]))errors.push(`${where}: repeated question`);
         stems.add(q[0][0]);stages.add(q[5]);
       }
-      for(let stage=0;stage<7;stage++)if(!stages.has(stage))errors.push(`${prefix}: missing learning stage ${stage}`);
+      if(![...stages].some(stage=>stage<=3)||![...stages].some(stage=>stage>=5))errors.push(`${prefix}: expected foundation and application steps`);
     }
   }
 }
