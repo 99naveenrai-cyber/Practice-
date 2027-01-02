@@ -735,7 +735,7 @@
   }
   .player-row .score-pill.pending{ background:var(--faint); }
 </style>
-<script defer src="/assets/js/share.js?v=20270101-5"></script>
+<script defer src="/assets/js/share.js?v=20270102-3"></script>
 <!-- SEO:BEGIN -->
 <meta name="description" content="Explore books and chapters for Classes 5 to 12, and play available practice quizzes on IDEAKDC PracticeKarlo.">
 <link rel="canonical" href="https://practicekarlo.ideakdc.in/">
@@ -969,7 +969,7 @@
   <div class="modal-box" id="roomModalBox"></div>
 </div>
 
-<script src="assets/js/ncert-catalog.js"></script>
+<script src="assets/js/ncert-catalog.js?v=20270102-1"></script>
 <script>
 /* ============================================================
    SNAKE CHARACTERS — segmented body, glossy gradient, cute face
@@ -1383,7 +1383,7 @@ function renderChapters(){
     const btn=document.createElement('button');btn.type='button';btn.className='catalog-choice';
     btn.textContent=(chapter.number?chapter.number+'. ':'')+chapter.title;
     if(chapter.unit){const unit=document.createElement('small');unit.textContent=chapter.unit;btn.appendChild(unit)}
-    btn.onclick=()=>{selectedChapterIndex=i;chapterGrid.querySelectorAll('.catalog-choice').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');cell.appendChild(quizSection);renderQuiz(chapter);bringIntoView(quizSection)};
+    btn.onclick=()=>{if(selectedClass===11&&selectedSubject==='Chemistry'&&chapter.quiz?.startsWith('11th/chemistry/')){location.href=chapter.quiz;return}selectedChapterIndex=i;chapterGrid.querySelectorAll('.catalog-choice').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');cell.appendChild(quizSection);renderQuiz(chapter);bringIntoView(quizSection)};
     cell.appendChild(btn);chapterGrid.appendChild(cell);
   });
 }

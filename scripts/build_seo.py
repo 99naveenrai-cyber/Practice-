@@ -22,6 +22,7 @@ QUIZZES = {
  '9th/maths/pythagoras-basics/index.html':('Pythagoras Basics Quiz for Class 9 | IDEAKDC','Practise the basics of Pythagoras with interactive questions on PracticeKarlo.','9','Mathematics','Additional Practice'),
  '10th/maths/quadratic-equations/index.html':('Class 10 Maths Quadratic Equations Quiz | IDEAKDC','Practise Class 10 Quadratic Equations with 40 problems and guided steps in Hindi or English on PracticeKarlo.','10','Mathematics','Mathematics'),
  '10th/science/chapter10/reflection-of-light/index.html':('Class 10 Science Reflection of Light Quiz | IDEAKDC','Practise reflection of light with interactive questions on PracticeKarlo.','10','Science','Science'),
+ '11th/chemistry/index.html':('Class 11 Chemistry Chapters 1–4 Quiz | IDEAKDC','Practise Class 11 Chemistry chapters 1 to 4 in English, Hindi or both, with single and two-answer questions.','11','Chemistry','Chemistry'),
 }
 LEGACY = {'index_rectified.html':'/','index-1.html':'/','pahada-quiz-1.html':'/pahada-quiz.html','c6-sst.html':'/6th/sst/indian-states-capitals/','c9-pythagoras.html':'/9th/maths/pythagoras-basics/','qindex.html':'/10th/science/chapter10/reflection-of-light/','ideakdc_reflection_video_10mcq_sound.html':'/10th/science/chapter10/reflection-of-light/'}
 def slug(value):

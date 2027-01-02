@@ -21,6 +21,7 @@ jobs:
           fetch-depth: 0
       - name: Generate and validate SEO pages
         run: |
+          node scripts/check_chemistry_11.js
           python3 scripts/build_seo.py
           python3 scripts/check_seo.py
           python3 scripts/build_dist.py

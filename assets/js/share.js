@@ -5,7 +5,9 @@
     ir:'/index_rectified.html', i1:'/index-1.html', rv:'/ideakdc_reflection_video_10mcq_sound.html',
     cp:'/c9-pythagoras.html', cs:'/c6-sst.html', ba:'/battle-admin.html',
     pg:'/9th/maths/pythagoras-basics/', sc:'/6th/sst/indian-states-capitals/',
-    rl:'/10th/science/chapter10/reflection-of-light/', qe:'/10th/maths/quadratic-equations/'
+    rl:'/10th/science/chapter10/reflection-of-light/', qe:'/10th/maths/quadratic-equations/',
+    c1:'/11th/chemistry/?chapter=1',c2:'/11th/chemistry/?chapter=2',
+    c3:'/11th/chemistry/?chapter=3',c4:'/11th/chemistry/?chapter=4'
   };
   const code = new URLSearchParams(location.search).get('s');
   if (code && Object.prototype.hasOwnProperty.call(pages, code)) {
@@ -17,7 +19,7 @@
   }
   const normalPath = location.pathname.replace(/index\.html$/i, '') || '/';
   const currentPath = normalPath.endsWith('/') ? normalPath : normalPath;
-  const currentCode = Object.keys(pages).find(key => pages[key] === currentPath);
+  const currentCode = Object.keys(pages).find(key => pages[key] === currentPath + location.search) || Object.keys(pages).find(key => pages[key] === currentPath);
   const shortUrl = currentCode ? location.origin + (currentCode === 'hm' ? '/' : '/?s=' + currentCode) : location.href.split('#')[0];
 
   const style = document.createElement('style');
