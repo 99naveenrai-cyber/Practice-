@@ -17,6 +17,7 @@
 
 </style>
 <link rel="stylesheet" href="/assets/css/practice-footer.css">
+<script defer src="/assets/js/quiz-feedback.js?v=20270106-2"></script>
 <script defer src="/assets/js/share.js?v=20270101-5"></script>
 <!-- SEO:BEGIN -->
 <meta name="description" content="Practice quiz on IDEAKDC. See the current version at /10th/science/chapter10/reflection-of-light/.">
@@ -44,10 +45,6 @@
 const VIDEO_URL = "https://youtu.be/tlZLUOBury4";
 const QUIZ_TITLE = "Reflection of Light";
 const COINS_PER_CORRECT = 10;
-const CORRECT_MESSAGES = ["सही है", "Good Going!", "Wah!", "शानदार", "अद्भुत", "कमाल कर दिया", "Outstanding!", "Excellent!", "बिलकुल सही जवाब", "ठीक है"];
-const WRONG_MESSAGES = ["गलत है जी", "दोबारा ट्राई करो", "फिर से सोचो", "दिमाग लगाओ", "कैसे कैसे लोग आ जाते हैं", "नहीं... नहीं...", "गलत है", "एक मौका दिया"];
-let lastCorrectMsg = "";
-let lastWrongMsg = "";
 let soundOn = true;
 try{ soundOn = localStorage.getItem("ideakdc_sound") !== "off"; }catch(e){}
 
@@ -186,21 +183,18 @@ function pick(i,btn){
   let q=QUESTIONS[idx];
   if(i===q.ans){
     clearInterval(timer);selected[idx]=i;locked[idx]=true;score++;
-    playCorrectSound();confetti(false);if((idx+1)%5===0)confetti(true);
-    revealCorrect(true);
+    playCorrectSound();revealCorrect(true);
   }else{
     selected[idx]=i;playWrongSound();
     document.querySelectorAll('.q-option').forEach(x=>x.classList.remove('try-wrong','wrong'));
     btn.classList.add('wrong','try-wrong');
-    const msg=randomNonRepeat(WRONG_MESSAGES,lastWrongMsg);lastWrongMsg=msg;
-    showInlineFeedback(i,'😔 '+msg,'wrong');
+    window.PracticeKarloFeedback.show({kind:'incorrect',option:btn});
   }
 }
 function revealCorrect(newAttempt=true){
   let q=QUESTIONS[idx],choice=selected[idx];
-  document.querySelectorAll('.q-option').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('correct');if(i===choice&&i!==q.ans)b.classList.add('wrong');});
-  const msg=randomNonRepeat(CORRECT_MESSAGES,lastCorrectMsg);lastCorrectMsg=msg;
-  showInlineFeedback(q.ans,'🎉 '+msg,'correct');
+  document.querySelectorAll('.q-option').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('correct');if(i===choice&&i!==q.ans)b.classList.add('wrong')});
+  if(newAttempt)window.PracticeKarloFeedback.show({kind:'correct',option:document.querySelectorAll('.q-option')[q.ans]});
 }
 function next(){
   clearInterval(timer);

@@ -213,6 +213,7 @@
   }
 </style>
 <link rel="stylesheet" href="/assets/css/practice-footer.css">
+<script defer src="/assets/js/quiz-feedback.js?v=20270106-2"></script>
 <script defer src="/assets/js/share.js?v=20270101-5"></script>
 <!-- SEO:BEGIN -->
 <meta name="description" content="Practice quiz on IDEAKDC. See the current version at /pahada-quiz.html.">
@@ -274,6 +275,7 @@ let selectedTable = null;
 let questions = [];
 let currentIndex = 0;
 let score = 0;
+let attemptedWrong = false;
 let timerInterval = null;
 let timeLeft = TIME_PER_QUESTION;
 
@@ -338,6 +340,7 @@ function startRound() {
 
 function renderQuestion() {
   clearInterval(timerInterval);
+  attemptedWrong = false;
   timeLeft = TIME_PER_QUESTION;
   const q = questions[currentIndex];
   document.getElementById('questionText').textContent = q.q;
@@ -362,33 +365,34 @@ function renderQuestion() {
     document.getElementById('timer').textContent = timeLeft;
     if (timeLeft <= 0) {
       clearInterval(timerInterval);
-      handleAnswer(null, null); // time's up = wrong
+      attemptedWrong = true;
+      document.getElementById('timer').textContent = '0';
     }
   }, 1000);
 }
 
 function handleAnswer(selected, btnEl) {
-  clearInterval(timerInterval);
   const q = questions[currentIndex];
-  const allBtns = document.querySelectorAll('.opt-btn');
-  allBtns.forEach(b => {
-    b.disabled = true;
-    if (Number(b.textContent) === q.answer) b.classList.add('correct');
-  });
-  if (selected === q.answer) {
-    score++;
-    document.getElementById('scoreLabel').textContent = score;
-  } else if (btnEl) {
-    btnEl.classList.add('wrong');
-  }
-  setTimeout(() => {
-    currentIndex++;
-    if (currentIndex < QUESTIONS_PER_ROUND) {
-      renderQuestion();
-    } else {
-      showResult();
+  if (selected === q.answer && btnEl) {
+    clearInterval(timerInterval);
+    document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+    btnEl.classList.add('correct');
+    if (!attemptedWrong) {
+      score++;
+      document.getElementById('scoreLabel').textContent = score;
     }
-  }, 900);
+    window.PracticeKarloFeedback.show({kind:'correct',option:btnEl});
+    setTimeout(() => {
+      currentIndex++;
+      if (currentIndex < QUESTIONS_PER_ROUND) renderQuestion();
+      else showResult();
+    }, 900);
+  } else if (btnEl) {
+    attemptedWrong = true;
+    document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('wrong'));
+    btnEl.classList.add('wrong');
+    window.PracticeKarloFeedback.show({kind:'incorrect',option:btnEl});
+  }
 }
 
 function showResult() {

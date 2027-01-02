@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/assets/css/battle-room.css">
   <link rel="stylesheet" href="/assets/css/practice-footer.css">
   <link rel="stylesheet" href="/assets/css/practice-certificate.css">
+<script defer src="/assets/js/quiz-feedback.js?v=20270106-2"></script>
 <script defer src="/assets/js/share.js?v=20270101-5"></script>
 <!-- SEO:BEGIN -->
 <meta name="description" content="Practise the basics of Pythagoras with interactive questions on PracticeKarlo.">
@@ -80,8 +81,6 @@ const quizTitle='Basics of Pythagoras Quiz';
 window.QUIZ_TITLE=quizTitle;
 window.COINS_PER_CORRECT=10;
 const publicQuizLink='https://practicekarlo.ideakdc.in/c9-pythagoras.html';
-const correctMsgs=['सही है','Good Going!','Wah!','शानदार','अद्भुत','कमाल कर दिया','Outstanding!','Excellent!','बिलकुल सही जवाब','ठीक है','Miracle Miracle!','झक्कास','100% correct','अति शोभनम्','सही तो होना ही था'];
-const wrongMsgs=['गलत है जी','दोबारा ट्राई करो','फिर से सोचो','दिमाग लगाओ','कैसे कैसे लोग आ जाते हैं','नहीं... नहीं...','गलत है','एक मौका दिया','नहीं रे','कुछ भी!','सही नहीं है बाबा','दिमाग का इस्तेमाल क्यों नहीं करते!','100% गलत है','चुल्लू भर पानी दूँ!','सड़ा हुआ अंडा!','दिमाग का use कब होगा','Anti manti kanti..ab galat gaya to...'];
 const data={
  hi:[
   {q:'समकोण त्रिभुज में कर्ण किसे कहते हैं?',o:['समकोण के सामने वाली सबसे लंबी भुजा','सबसे छोटी भुजा','नीचे वाली भुजा','ऊपर वाली भुजा'],a:'समकोण के सामने वाली सबसे लंबी भुजा'},
@@ -113,10 +112,9 @@ function shuffle(arr){return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]
 function chooseMedium(m){medium=m;questions=data[m].map(x=>({...x,o:shuffle(x.o)}));idx=0;correctCount=0;coins=0;solved=Array(questions.length).fill(false);document.getElementById('startCard').classList.add('hidden');document.getElementById('quizCard').classList.remove('hide','hidden');document.getElementById('resultCard').classList.add('hidden');document.getElementById('mediumPill').textContent=m==='hi'?'Hindi Medium':'English Medium';render()}
 function startQuiz(){chooseMedium(medium||'en')}
 function render(){const q=questions[idx];document.getElementById('progress').textContent=`Q ${idx+1}/${questions.length}`;document.getElementById('coins').textContent=`Coins: ${coins}`;document.getElementById('question').textContent=q.q;document.getElementById('feedback').textContent='';document.getElementById('feedback').className='feedback';document.getElementById('need').classList.add('hide');document.getElementById('nextBtn').textContent=idx===questions.length-1?'Finish':'Next';const box=document.getElementById('options');box.innerHTML='';q.o.forEach((op,i)=>{const b=document.createElement('button');b.className='option';b.textContent=String.fromCharCode(65+i)+'. '+op;b.onclick=()=>selectOption(b,op);box.appendChild(b)})}
-function pick(list,last){let m=list[Math.floor(Math.random()*list.length)];if(list.length>1){while(m===last)m=list[Math.floor(Math.random()*list.length)]}return m}
 function beep(type){if(!soundOn)return;try{const ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=type==='good'?620:type==='bad'?180:820;g.gain.setValueAtTime(.001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.08,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.22);o.start();o.stop(ac.currentTime+.24)}catch(e){}}
 function confetti(big=false){const colors=['#39ff96','#74eaff','#ffd166','#ff5d7d','#ff62d2','#ffffff'];const n=big?70:24;for(let i=0;i<n;i++){const s=document.createElement('i');s.className='spark '+(big?'bigSpark':'');s.style.left=(Math.random()*100)+'vw';s.style.bottom=(-10-Math.random()*30)+'px';s.style.background=colors[Math.floor(Math.random()*colors.length)];s.style.animationDelay=(Math.random()*.25)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2100)}}
-function selectOption(btn,op){document.querySelectorAll('.option').forEach(x=>x.classList.remove('correct','wrong'));document.getElementById('need').classList.add('hide');const fb=document.getElementById('feedback');if(op===questions[idx].a){btn.classList.add('correct');if(!solved[idx]){solved[idx]=true;correctCount++;coins+=10;if(window.updateBattleScore)window.updateBattleScore(correctCount);if(correctCount%5===0)confetti(true)}lastGood=pick(correctMsgs,lastGood);fb.textContent=lastGood;fb.className='feedback good';beep('good');confetti(false)}else{btn.classList.add('wrong');lastBad=pick(wrongMsgs,lastBad);fb.textContent='😢 '+lastBad;fb.className='feedback bad';beep('bad')}}
+function selectOption(btn,op){document.querySelectorAll('.option').forEach(x=>x.classList.remove('correct','wrong'));document.getElementById('need').classList.add('hide');const fb=document.getElementById('feedback');fb.textContent='';fb.className='feedback';if(op===questions[idx].a){btn.classList.add('correct');if(!solved[idx]){solved[idx]=true;correctCount++;coins+=10;if(window.updateBattleScore)window.updateBattleScore(correctCount)}window.PracticeKarloFeedback.show({kind:'correct',option:btn});beep('good')}else{btn.classList.add('wrong');window.PracticeKarloFeedback.show({kind:'incorrect',option:btn});beep('bad')}}
 function nextQ(){if(!solved[idx]){document.getElementById('need').classList.remove('hide');beep('bad');return}if(idx<questions.length-1){idx++;render()}else{finish()}}
 function prevQ(){if(idx>0){idx--;render()}}
 function finish(){document.getElementById('quizCard').classList.add('hidden');document.getElementById('resultCard').classList.remove('hide','hidden');if(window.updateBattleScore)window.updateBattleScore(correctCount,true);confetti(true);beep('victory')}

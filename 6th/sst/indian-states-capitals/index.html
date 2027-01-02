@@ -22,6 +22,7 @@
   .certificatePanel{margin:22px auto 4px;padding:18px;border-radius:22px;background:rgba(3,13,30,.72);border:1px solid rgba(148,204,255,.32);box-shadow:0 0 28px rgba(56,189,248,.22);max-width:720px}.certificatePanel h3{margin:0 0 10px;font-size:clamp(22px,4vw,32px);color:#eaf6ff;text-shadow:0 0 14px rgba(56,189,248,.8)}.certificatePanel img{width:100%;display:block;border-radius:16px;border:2px solid rgba(255,255,255,.78);box-shadow:0 0 24px rgba(255,255,255,.28)}.certDownload{display:inline-block;text-decoration:none;margin:14px 6px 4px;padding:13px 18px;border-radius:16px;font-weight:900;color:#031225;background:linear-gradient(135deg,#e0f2fe,#fff);border:1px solid rgba(255,255,255,.9);box-shadow:0 0 20px rgba(255,255,255,.55);transition:.2s}.certDownload:hover{transform:translateY(-2px) scale(1.02)}
   @media(max-width:720px){.levelGrid{grid-template-columns:1fr}.card{padding:16px}.btn{width:100%;margin:7px 0}.hud{justify-content:center}.shareRow .btn{width:auto}}
 </style>
+<script defer src="/assets/js/quiz-feedback.js?v=20270106-2"></script>
 <script defer src="/assets/js/share.js?v=20270101-5"></script>
 <!-- SEO:BEGIN -->
 <meta name="description" content="Practise Indian states and capitals with interactive quiz levels on PracticeKarlo.">
@@ -65,8 +66,6 @@
 <script>
 const quizTitle="Indian States and Capitals 2026 Quiz | भारत के राज्य और राजधानियाँ";
 const publicQuizLink="https://practicekarlo.ideakdc.in/c6-sst.html";
-const correctMsgs=["सही है","Good Going!","Wah!","शानदार","अद्भुत","कमाल कर दिया","Outstanding!","Excellent!","बिलकुल सही जवाब","ठीक है","Miracle Miracle!","झक्कास","100% correct","अति शोभनम्","सही तो होना ही था"];
-const wrongMsgs=["गलत है जी","दोबारा ट्राई करो","फिर से सोचो","दिमाग लगाओ","कैसे कैसे लोग आ जाते हैं","नहीं... नहीं...","गलत है","एक मौका दिया","नहीं रे","कुछ भी!","सही नहीं है बाबा","दिमाग का इस्तेमाल क्यों नहीं करते!","100% गलत है","चुल्लू भर पानी दूँ!","सड़ा हुआ अंडा!","दिमाग का use कब होगा","अंटी मंटी कंटी..अब गलत गया तो..."];
 let lastGood='',lastBad='',soundOn=true,currentLevel=0,currentQ=0,totalCorrect=0,levelCorrect=[0,0,0],answered=[];
 const levels=[
 [
@@ -106,10 +105,9 @@ const levels=[
 {q:"चंडीगढ़ किस दो राज्यों की राजधानी है? / Chandigarh is capital of which two states?",a:"Punjab and Haryana / पंजाब और हरियाणा",o:["Punjab and Rajasthan / पंजाब और राजस्थान","Haryana and Himachal Pradesh / हरियाणा और हिमाचल","Delhi and Haryana / दिल्ली और हरियाणा"]}
 ]];
 function $(id){return document.getElementById(id)} function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
-function pick(arr,last){let m;do{m=arr[Math.floor(Math.random()*arr.length)]}while(m===last&&arr.length>1);return m}
 function startLevel(i){currentLevel=i;currentQ=0;answered=Array(10).fill(false);$('start').classList.add('hide');$('levelEnd').classList.add('hide');$('result').classList.add('hide');$('quiz').classList.remove('hide');renderQ()}
 function renderQ(){const item=levels[currentLevel][currentQ];$('levelPill').textContent=`Level ${currentLevel+1}`;$('qPill').textContent=`Question ${currentQ+1}/10`;$('scorePill').textContent=`Score ${totalCorrect}/30`;$('question').textContent=item.q;$('gate').textContent='';const ops=shuffle([item.a,...item.o]);$('options').innerHTML='';ops.forEach((op,idx)=>{let b=document.createElement('button');b.className='opt';b.innerHTML=`<b>${String.fromCharCode(65+idx)}.</b> ${op}<div class="fbhere"></div>`;b.onclick=()=>choose(b,op,item.a);$('options').appendChild(b)});$('nextBtn').textContent=currentQ===9?'Finish Level':'Next'}
-function choose(btn,op,ans){document.querySelectorAll('.opt').forEach(x=>{x.classList.remove('wrong','correct');x.querySelector('.fbhere').innerHTML=''}) ; if(op===ans){btn.classList.add('correct');let msg=pick(correctMsgs,lastGood);lastGood=msg;btn.querySelector('.fbhere').innerHTML=`<div class="feedback good">${msg}</div>`;if(!answered[currentQ]){answered[currentQ]=true;totalCorrect++;levelCorrect[currentLevel]++;smallConfetti(); if((totalCorrect%5)===0) bigConfetti();} beep('good');}else{btn.classList.add('wrong');let msg=pick(wrongMsgs,lastBad);lastBad=msg;btn.querySelector('.fbhere').innerHTML=`<div class="feedback bad">😢 ${msg}</div>`;beep('bad');}}
+function choose(btn,op,ans){document.querySelectorAll('.opt').forEach(x=>{x.classList.remove('wrong','correct');x.querySelector('.fbhere').innerHTML=''}) ;if(op===ans){btn.classList.add('correct');if(!answered[currentQ]){answered[currentQ]=true;totalCorrect++;levelCorrect[currentLevel]++}window.PracticeKarloFeedback.show({kind:'correct',option:btn});beep('good')}else{btn.classList.add('wrong');window.PracticeKarloFeedback.show({kind:'incorrect',option:btn});beep('bad')}}
 function nextQ(){if(!answered[currentQ]){$('gate').textContent='मुझे इसका जवाब चाहिए';beep('bad');return} if(currentQ<9){currentQ++;renderQ()}else endLevel()}
 function prevQ(){if(currentQ>0){currentQ--;renderQ()}}
 function endLevel(){$('quiz').classList.add('hide');$('levelEnd').classList.remove('hide');$('levelEndTitle').textContent=`Level ${currentLevel+1} Complete!`;$('levelEndText').textContent=`इस level में सही जवाब: ${levelCorrect[currentLevel]}/10`;$('levelCoins').textContent=`🪙 Coins: ${levelCorrect[currentLevel]*5}`;$('nextLevelBtn').style.display=currentLevel<2?'inline-block':'none';bigConfetti();beep('victory')}

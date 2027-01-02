@@ -22,6 +22,8 @@ jobs:
       - name: Generate and validate SEO pages
         run: |
           node scripts/check_chemistry_11.js
+          node scripts/check_inline_quiz_syntax.js
+          node scripts/check_quiz_feedback.js
           python3 scripts/build_seo.py
           python3 scripts/check_seo.py
           python3 scripts/build_dist.py

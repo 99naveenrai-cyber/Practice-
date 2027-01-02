@@ -289,6 +289,7 @@
 </style>
 <link rel="stylesheet" href="/assets/css/practice-footer.css">
 <link rel="stylesheet" href="/assets/css/practice-certificate.css">
+<script defer src="/assets/js/quiz-feedback.js?v=20270106-2"></script>
 <script defer src="/assets/js/share.js?v=20270101-5"></script>
 <!-- SEO:BEGIN -->
 <meta name="description" content="Practise multiplication tables from 2 to 20 with timed questions on PracticeKarlo.">
@@ -345,53 +346,16 @@
 /* ---------- CONFIG ---------- */
 const QUESTIONS_PER_ROUND = 10;
 const TIME_PER_QUESTION = 10; // seconds
-const CORRECT_FEEDBACK = [
-  "सही है",
-  "Good Going!",
-  "वाह!",
-  "शानदार",
-  "अद्भुत",
-  "कमाल कर दिया",
-  "Outstanding!",
-  "Excellent!",
-  "बिलकुल सही जवाब",
-  "ठीक है",
-  "मिरेकल! मिरेकल!",
-  "झक्कास!",
-  "100% Correct!",
-  "अति शोभनम्!",
-  "सही तो होना ही था!"
-];
-const WRONG_FEEDBACK = [
-  "गलत है जी",
-  "दोबारा ट्राई करो",
-  "फिर से सोचो",
-  "दिमाग लगाओ",
-  "कैसे कैसे लोग आ जाते हैं",
-  "नहीं... नहीं...",
-  "गलत है",
-  "एक मौका दिया",
-  "नहीं रे!",
-  "कुछ भी!",
-  "सही नहीं है बाबा!",
-  "दिमाग का इस्तेमाल क्यों नहीं करते!",
-  "100% गलत है!",
-  "चुल्लू भर पानी दूँ!",
-  "सड़ा हुआ अंडा!",
-  "दिमाग का यूज़ कब होगा?",
-  "अंटी मंटी कांटी... अब गलत गया तो..."
-];
 
 /* ---------- STATE ---------- */
 let selectedTable = null;
 let questions = [];
 let currentIndex = 0;
 let score = 0;
+let attemptedWrong = false;
 let timerInterval = null;
 let timeLeft = TIME_PER_QUESTION;
 let feedbackTimer = null;
-let lastCorrectFeedback = "";
-let lastWrongFeedback = "";
 let audioCtx = null;
 let soundsReady = false;
 let soundBuffers = {};
@@ -461,6 +425,7 @@ function startRound() {
 function renderQuestion() {
   clearInterval(timerInterval);
   hideFeedback();
+  attemptedWrong = false;
   timeLeft = TIME_PER_QUESTION;
   const q = questions[currentIndex];
   document.getElementById('questionText').textContent = q.q;
@@ -488,22 +453,12 @@ function renderQuestion() {
     document.getElementById('timer').textContent = timeLeft;
     if (timeLeft <= 0) {
       clearInterval(timerInterval);
-      handleAnswer(null, null); // time's up = wrong
+      attemptedWrong = true;
+      document.getElementById('timer').textContent = '0';
     }
   }, 1000);
 }
 
-function getRandomFeedback(type) {
-  const pool = type === 'correct' ? CORRECT_FEEDBACK : WRONG_FEEDBACK;
-  const previous = type === 'correct' ? lastCorrectFeedback : lastWrongFeedback;
-  let message = pool[Math.floor(Math.random() * pool.length)];
-  while (pool.length > 1 && message === previous) {
-    message = pool[Math.floor(Math.random() * pool.length)];
-  }
-  if (type === 'correct') lastCorrectFeedback = message;
-  else lastWrongFeedback = message;
-  return message;
-}
 
 function createToneBuffer(frequencies, duration) {
   if (!audioCtx) return null;
@@ -550,20 +505,6 @@ function playSound(type) {
   } catch(e) {}
 }
 
-function showFeedback(message, type, selectedOptionElement) {
-  clearTimeout(feedbackTimer);
-  document.querySelectorAll('.inline-feedback').forEach(el => el.remove());
-  const feedback = document.createElement('div');
-  feedback.className = `inline-feedback ${type === 'correct' ? 'good' : 'retry'}`;
-  feedback.textContent = message;
-  if (selectedOptionElement && selectedOptionElement.parentElement) {
-    selectedOptionElement.parentElement.appendChild(feedback);
-  } else {
-    const globalFeedback = document.getElementById('answerFeedback');
-    globalFeedback.className = `feedback ${type === 'correct' ? 'good' : 'retry'} show`;
-    globalFeedback.textContent = message;
-  }
-}
 
 function hideFeedback() {
   const feedback = document.getElementById('answerFeedback');
@@ -603,35 +544,30 @@ function triggerResultEffect() {
 }
 
 function handleAnswer(selected, btnEl) {
-  clearInterval(timerInterval);
   const q = questions[currentIndex];
-  const allBtns = document.querySelectorAll('.opt-btn');
-  allBtns.forEach(b => {
-    b.disabled = true;
-    if (Number(b.textContent) === q.answer) b.classList.add('correct');
-  });
-  if (selected === q.answer) {
-    score++;
-    document.getElementById('scoreLabel').textContent = score;
-    showFeedback(getRandomFeedback('correct'), 'correct', btnEl);
+  if (selected === q.answer && btnEl) {
+    clearInterval(timerInterval);
+    document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+    btnEl.classList.add('correct');
+    if (!attemptedWrong) {
+      score++;
+      document.getElementById('scoreLabel').textContent = score;
+    }
+    window.PracticeKarloFeedback.show({kind:'correct',option:btnEl});
     playSound('correct');
     triggerCorrectEffect(btnEl);
+    setTimeout(() => {
+      currentIndex++;
+      if (currentIndex < QUESTIONS_PER_ROUND) renderQuestion();
+      else showResult();
+    }, 900);
   } else if (btnEl) {
+    attemptedWrong = true;
+    document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('wrong'));
     btnEl.classList.add('wrong');
-    showFeedback(getRandomFeedback('wrong'), 'wrong', btnEl);
-    playSound('wrong');
-  } else {
-    showFeedback(getRandomFeedback('wrong'), 'wrong', null);
+    window.PracticeKarloFeedback.show({kind:'incorrect',option:btnEl});
     playSound('wrong');
   }
-  setTimeout(() => {
-    currentIndex++;
-    if (currentIndex < QUESTIONS_PER_ROUND) {
-      renderQuestion();
-    } else {
-      showResult();
-    }
-  }, 900);
 }
 
 function showResult() {

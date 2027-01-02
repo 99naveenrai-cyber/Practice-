@@ -62,3 +62,5 @@ body.quiz-playing .pk-share-root{bottom:54px;right:4px;transform:scale(.58);tran
 @media(max-width:760px){.playing .letter{width:22px;height:22px;font-size:12px}}
 @media(max-width:760px){.playing .feedback{max-height:10dvh}}
 @media(max-width:760px){.playing .question-card:has(.feedback:not(:empty)) .option{padding-top:3px;padding-bottom:3px}}
+.playing .options .pkf-cell{min-height:0;overflow-x:hidden;overflow-y:auto}
+.playing .options .pkf-cell>.option{height:auto;flex:1 1 auto;min-height:0}
